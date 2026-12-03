@@ -179,6 +179,21 @@ render();
 """
 
 
+def write_episode(mdp, policy, name, out=OUT, seed=SEED, periods=PERIODS):
+    """Simulate one episode of `policy` on `mdp` and write the player to `out`."""
+    frames = simulate(mdp, policy, seed, periods)
+    title = (f"{name} — {mdp.grid_size}x{mdp.grid_size}, "
+             f"{mdp.n_vehicles} vehicles, seed {seed}")
+    meta = {"grid_size": mdp.grid_size, "max_orders": mdp.max_orders}
+    html = (TEMPLATE.replace("__TITLE__", title)
+            .replace("__META__", json.dumps(meta))
+            .replace("__FRAMES__", json.dumps(frames)))
+    with open(out, "w") as f:
+        f.write(html)
+    avg = frames[-1]["cum_cost"] / periods
+    print(f"wrote {out}: {periods} periods, avg cost/period {avg:.2f} — open it in a browser")
+
+
 def main():
     mdp = VehicleRoutingMDP()
     if POLICY == "myopic":
@@ -193,18 +208,7 @@ def main():
             if json.load(f)["num_actions"] == 5:
                 mdp = VehicleRoutingMDP(action_encoding=ActionEncoding.DIRECTIONAL)
         policy, name = AgentPolicy(mdp, NNAgent.load(POLICY)), f"agent [{POLICY}]"
-    frames = simulate(mdp, policy, SEED, PERIODS)
-
-    title = (f"{name} — {mdp.grid_size}x{mdp.grid_size}, "
-             f"{mdp.n_vehicles} vehicles, seed {SEED}")
-    meta = {"grid_size": mdp.grid_size, "max_orders": mdp.max_orders}
-    html = (TEMPLATE.replace("__TITLE__", title)
-            .replace("__META__", json.dumps(meta))
-            .replace("__FRAMES__", json.dumps(frames)))
-    with open(OUT, "w") as f:
-        f.write(html)
-    avg = frames[-1]["cum_cost"] / PERIODS
-    print(f"wrote {OUT}: {PERIODS} periods, avg cost/period {avg:.2f} — open it in a browser")
+    write_episode(mdp, policy, name)
 
 
 if __name__ == "__main__":
