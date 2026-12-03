@@ -211,6 +211,13 @@ class VehicleRoutingMDP:
     # ---- MDP contract -----------------------------------------------------
 
     def get_initial_state(self, context: TrajectoryContext) -> State:
+        return self.initial_state_with_demand(context, 30)
+
+    def initial_state_with_demand(self, context: TrajectoryContext, units: int) -> State:
+        """The initial state with `units` units of demand on the grid. The model
+        itself starts with 30 (`get_initial_state`); `visualize.py` starts its
+        episode with fewer, so that what you watch is not mostly the clearing
+        of that first backlog."""
         g = self.grid_size
         vehicles: list[Vehicle] = []
         vehicle_count = np.zeros((g, g), dtype=np.int64)
@@ -238,9 +245,9 @@ class VehicleRoutingMDP:
             current_vehicle=0,
             category=StateCategory.AWAIT_ACTION,
         )
-        # 30 initial units of demand, placed by the arrival rule: on distinct
+        # the initial units of demand, placed by the arrival rule: on distinct
         # cells until the cap is reached, on the existing orders after that
-        for _k in range(30):
+        for _k in range(units):
             cell = self._arrival_cell(state, context.rng.random())
             self._add_unit(state, cell // g, cell % g)
         self._advance_cursor(state, 0)

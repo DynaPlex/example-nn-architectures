@@ -1,6 +1,7 @@
 """Simulate one episode and write a self-contained interactive HTML player.
 
-Edit the constants below (which policy, seed, periods, output file), then
+Edit the constants below (which policy, seed, periods, initial demand, output
+file), then
 
     .venv/bin/python visualize.py
 
@@ -21,6 +22,9 @@ from mdp import ActionEncoding, MyopicPolicy, VehicleRoutingMDP
 POLICY = "myopic"
 SEED = 3
 PERIODS = 200
+# units of demand on the grid at the start. The model itself starts with 30;
+# with fewer, the episode is not mostly the clearing of that first backlog
+INITIAL_DEMAND = 5
 OUT = "episode.html"
 
 
@@ -38,10 +42,10 @@ class AgentPolicy:
         return int(self.agent([state], mdp=self.mdp)[0])
 
 
-def simulate(mdp, policy, seed, periods):
+def simulate(mdp, policy, seed, periods, initial_demand=INITIAL_DEMAND):
     """Returns a list of per-period snapshots; index 0 is the initial state."""
     ctx = dp.modelling.new_context(mdp, seed)
-    state = mdp.get_initial_state(ctx)
+    state = mdp.initial_state_with_demand(ctx, initial_demand)
 
     def snapshot():
         return {
