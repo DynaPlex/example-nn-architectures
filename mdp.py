@@ -15,8 +15,10 @@ deliberate departures:
     uniformly. So `max_orders` bounds what a policy has to look at, not the
     demand;
   * a vehicle whose capacity is exhausted takes no decisions: it is skipped in
-    the decision cycle and walks a fixed shortest path to the depot at (0, 0) —
-    first up, then left — where its capacity resets.
+    the decision cycle and walks a fixed shortest path to the depot — first
+    along its column to the depot's row, then along that row — where its
+    capacity resets. The depot is at (0, 0) unless `depot_row` and `depot_col`
+    say otherwise; from there the walk is first up, then left.
 
 Dynamics per period:
   1. Every vehicle with remaining capacity chooses, in index order, its NEXT
@@ -143,8 +145,12 @@ class VehicleRoutingMDP:
     def __init__(self, grid_size: int = 10, n_vehicles: int = 5, capacity: int = 5,
                  max_orders: int = 20, order_probability: float = 0.5,
                  holding_cost: float = 1.0,
-                 action_encoding: ActionEncoding = ActionEncoding.CELL):
+                 action_encoding: ActionEncoding = ActionEncoding.CELL,
+                 depot_row: int = 0, depot_col: int = 0):
         assert 1 <= max_orders <= grid_size * grid_size
+        assert 0 <= depot_row < grid_size and 0 <= depot_col < grid_size, (
+            f"the depot ({depot_row}, {depot_col}) is not on the "
+            f"{grid_size}x{grid_size} grid")
         self.grid_size = grid_size
         self.n_vehicles = n_vehicles
         self.capacity = capacity
@@ -152,7 +158,7 @@ class VehicleRoutingMDP:
         self.order_probability = order_probability
         self.holding_cost = holding_cost
         self.action_encoding = action_encoding
-        self.depot = Depot(0, 0)
+        self.depot = Depot(depot_row, depot_col)
         if action_encoding == ActionEncoding.CELL:
             self.num_actions = grid_size * grid_size
         else:
@@ -284,16 +290,22 @@ class VehicleRoutingMDP:
 
     def modify_state_with_event(self, state: State, context: TrajectoryContext) -> None:
         # 1. deciding vehicles already moved at decision time; full vehicles take
-        #    their automatic depot-return step (up, then left) now
+        #    their automatic depot-return step now: along the column to the
+        #    depot's row, then along that row (for a depot at (0, 0): up, then
+        #    left)
         i = 0
         while i < self.n_vehicles:
             v = state.vehicles[i]
             if v.capacity_left == 0:
                 state.vehicle_count[v.row, v.col] -= 1
-                if v.row > 0:
+                if v.row > self.depot.row:
                     v.row -= 1
-                elif v.col > 0:
+                elif v.row < self.depot.row:
+                    v.row += 1
+                elif v.col > self.depot.col:
                     v.col -= 1
+                elif v.col < self.depot.col:
+                    v.col += 1
                 state.vehicle_count[v.row, v.col] += 1
             i += 1
         # 2. serving: lowest index first; a vehicle takes all it can carry

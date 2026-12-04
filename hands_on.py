@@ -25,6 +25,8 @@ N_VEHICLES = 5            # number of vehicles
 CAPACITY = 5              # units a vehicle carries before it returns to the depot
 ORDER_PROBABILITY = 0.5   # chance that a unit of demand arrives in a period
 HOLDING_COST = 1.0        # cost per waiting unit per period
+DEPOT_ROW = 0             # where the depot is: row and column, counted from 0,
+DEPOT_COL = 0             # so (0, 0) is the top left corner
 
 # ---- how much work to put into learning ------------------------------------
 # With these numbers the script takes 6 to 7 minutes on a fast laptop. With
@@ -36,6 +38,7 @@ EPOCHS = 200              # passes of the network over the situations
 mdp = VehicleRoutingMDP(
     grid_size=GRID_SIZE, n_vehicles=N_VEHICLES, capacity=CAPACITY,
     order_probability=ORDER_PROBABILITY, holding_cost=HOLDING_COST,
+    depot_row=DEPOT_ROW, depot_col=DEPOT_COL,
     action_encoding=ActionEncoding.CELL)
 nearest_order = MyopicPolicy(mdp)
 

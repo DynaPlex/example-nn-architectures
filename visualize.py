@@ -123,9 +123,10 @@ function render() {
     svg.appendChild(el("line", {x1: PAD, y1: PAD + i * CELL, x2: PAD + G * CELL,
                                 y2: PAD + i * CELL, stroke: "#e3e3e3"}));
   }
-  svg.appendChild(el("rect", {x: cx(0) - 16, y: cy(0) - 16, width: 32, height: 32,
+  const [dr, dc] = META.depot;
+  svg.appendChild(el("rect", {x: cx(dc) - 16, y: cy(dr) - 16, width: 32, height: 32,
                               fill: "none", stroke: "#444", "stroke-width": 2}));
-  svg.appendChild(el("text", {x: cx(0), y: cy(0) - 18, "text-anchor": "middle",
+  svg.appendChild(el("text", {x: cx(dc), y: cy(dr) - 18, "text-anchor": "middle",
                               "font-size": 10, fill: "#444"}, "depot"));
   const f = FRAMES[frame];
   for (const [r, c, w] of f.orders) {
@@ -188,7 +189,8 @@ def write_episode(mdp, policy, name, out=OUT, seed=SEED, periods=PERIODS):
     frames = simulate(mdp, policy, seed, periods)
     title = (f"{name} — {mdp.grid_size}x{mdp.grid_size}, "
              f"{mdp.n_vehicles} vehicles, seed {seed}")
-    meta = {"grid_size": mdp.grid_size, "max_orders": mdp.max_orders}
+    meta = {"grid_size": mdp.grid_size, "max_orders": mdp.max_orders,
+            "depot": [mdp.depot.row, mdp.depot.col]}
     html = (TEMPLATE.replace("__TITLE__", title)
             .replace("__META__", json.dumps(meta))
             .replace("__FRAMES__", json.dumps(frames)))

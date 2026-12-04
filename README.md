@@ -105,7 +105,8 @@ unit costs `holding_cost` for every period it waits. Each period, every
 vehicle with remaining capacity chooses its **next location**: its own cell or
 one of the in-grid neighbours. A vehicle that stands on an order takes as much
 of its weight as it can carry. A vehicle that runs out of capacity walks back
-to the depot at (0,0), where its capacity resets.
+to the depot, where its capacity resets. The depot is at (0,0), the top left
+corner, unless `depot_row` and `depot_col` put it elsewhere.
 
 **Differences from the paper.** The model is not the paper's model, and the
 costs below cannot be compared with the paper's:
@@ -118,7 +119,8 @@ costs below cannot be compared with the paper's:
   small. Under the myopic policy about three cells hold an order on average,
   and the cap is not reached.
 - A vehicle without capacity takes no decisions: it walks to the depot by
-  itself (first up, then left).
+  itself, first along its column to the depot's row and then along that row
+  (for the depot at (0,0): first up, then left).
 
 The full order of events within a period is in the [`mdp.py`](mdp.py) docstring.
 
