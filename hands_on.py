@@ -20,18 +20,18 @@ from mdp import ActionEncoding, MyopicPolicy, VehicleRoutingMDP
 from visualize import AgentPolicy, write_episode
 
 # ---- the problem: change these to make it your own ------------------------
-GRID_SIZE = 10            # the grid is GRID_SIZE x GRID_SIZE cells
-N_VEHICLES = 5            # number of vehicles
+GRID_SIZE = 7             # the grid is GRID_SIZE x GRID_SIZE cells
+N_VEHICLES = 3            # number of vehicles
 CAPACITY = 5              # units a vehicle carries before it returns to the depot
-ORDER_PROBABILITY = 0.5   # chance that a unit of demand arrives in a period
+ORDER_PROBABILITY = 0.3   # chance that a unit of demand arrives in a period
 HOLDING_COST = 1.0        # cost per waiting unit per period
 DEPOT_ROW = 0             # where the depot is: row and column, counted from 0,
 DEPOT_COL = 0             # so (0, 0) is the top left corner
 
 # ---- how much work to put into learning ------------------------------------
-# With these numbers the script takes 6 to 7 minutes on a fast laptop. With
-# much less, the network does not learn to beat the simple rule.
-N_STATES = 10000          # situations to learn from
+# More work takes longer. With too little, the network does not learn to beat
+# the simple rule.
+N_STATES = 4000           # situations to learn from
 ROLLOUTS = 500            # simulations per possible move in each situation
 EPOCHS = 200              # passes of the network over the situations
 
